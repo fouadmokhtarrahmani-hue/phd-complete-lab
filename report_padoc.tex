@@ -1,0 +1,748 @@
+\documentclass[12pt,a4paper]{article}
+
+%% ?? Packages ????????????????????????????????????????????????????????
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=3cm,bottom=3cm}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\graphicspath{{results/figures/}}
+\usepackage{booktabs,longtable,multirow,array}
+\usepackage{xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=NavyBlue,citecolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\usepackage{listings}
+\usepackage{caption,subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{cite}
+\usepackage{float}
+\usepackage{tcolorbox}
+\usepackage{algorithm,algpseudocode}
+
+
+
+%% ?? Couleurs ????????????????????????????????????????????????????????
+\definecolor{NavyBlue}{RGB}{15,36,68}
+\definecolor{BlueMain}{RGB}{37,99,235}
+\definecolor{GreenOK}{RGB}{22,163,74}
+\definecolor{RedDanger}{RGB}{185,28,28}
+\definecolor{GrayText}{RGB}{100,116,139}
+\definecolor{CodeBG}{RGB}{248,250,252}
+\definecolor{IceBlue}{RGB}{219,234,254}
+
+%% ?? Mise en page ????????????????????????????????????????????????????
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{GrayText}{Formation PADOC --- Mini-Projet IA 2025--2026}}
+\fancyhead[R]{\small\textcolor{GrayText}{PhD Complete Lab}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{NavyBlue}}{}{0em}{\thesection\quad}[\color{BlueMain}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{BlueMain}}{}{0em}{\thesubsection\quad}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{BlueMain!80!black}}{}{0em}{\thesubsubsection\quad}
+
+%% ?? Code ????????????????????????????????????????????????????????????
+\lstset{
+  language=Python, backgroundcolor=\color{CodeBG},
+  basicstyle=\ttfamily\small, keywordstyle=\bfseries\color{BlueMain},
+  commentstyle=\color{GrayText}, stringstyle=\color{GreenOK},
+  numbers=left, numberstyle=\tiny\color{GrayText},
+  frame=single, rulecolor=\color{IceBlue},
+  breaklines=true, showstringspaces=false
+}
+
+%% ??????????????????????????????????????????????????????????????????
+\begin{document}
+%% ??????????????????????????????????????????????????????????????????
+
+%% ?? Page de titre ???????????????????????????????????????????????????
+\begin{titlepage}
+\begin{center}
+\vspace*{0.6cm}
+{\large\textbf{République Algérienne Démocratique et Populaire}}\\[0.2cm]
+{\normalsize Ministère de l'Enseignement Supérieur et de la Recherche Scientifique}\\[0.15cm]
+{\normalsize\textbf{ENP --- École Nationale Polytechnique d'Alger}}\\[0.8cm]
+
+\textcolor{BlueMain}{\rule{\linewidth}{2.5pt}}\\[0.5cm]
+{\LARGE\bfseries\color{NavyBlue} Formation Doctorale PADOC}\\[0.25cm]
+{\large Mini-Projet Intelligence Artificielle}\\[0.8cm]
+\textcolor{BlueMain}{\rule{\linewidth}{1pt}}\\[0.7cm]
+
+{\huge\bfseries\color{NavyBlue} PhD Complete Lab}\\[0.4cm]
+{\LARGE\bfseries Prédiction Numérique de l'Endommagement\\[0.2cm]
+par Propagation de Fissure dans les\\[0.2cm]
+Matériaux Composites et Métalliques}\\[0.4cm]
+{\large\itshape Approche Machine Learning Surrogate --- XFEM/ABAQUS}\\[0.9cm]
+
+\textcolor{BlueMain}{\rule{\linewidth}{1pt}}\\[0.7cm]
+\begin{tabular}{@{}ll@{}}
+\textbf{Domaine :}           & Génie Mécanique / Mécanique de la Rupture \\[0.2cm]
+\textbf{Méthode numérique :} & XFEM (eXtended Finite Element Method) --- ABAQUS \\[0.2cm]
+\textbf{Approche IA :}       & Machine Learning Supervis? (RF, GB, SVM) \\[0.2cm]
+\textbf{Matériaux :}         & CFRP, GFRP, Hybrides, Acier, Aluminium, Titane \\[0.2cm]
+\textbf{Type :}              & Projet individuel --- Formation PADOC \\[0.2cm]
+\textbf{Année :}             & 2025--2026 \\
+\end{tabular}\\[1.0cm]
+
+\vfill
+
+{\large Doctorant : \textbf{Mokhtar Rahmani FOUAD}}\\[0.3cm]
+{\normalsize\textcolor{GrayText}{Année Universitaire 2025--2026}}
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Introduction et Définition de la Problématique}
+%% ??????????????????????????????????????????????????????????????????
+
+\subsection{Contexte Général}
+
+L'endommagement par propagation de fissure constitue l'un des mécanismes de
+défaillance les plus critiques dans les structures mécaniques modernes,
+particulièrement dans les secteurs de l'aéronautique, de l'?nergie et du
+génie civil. L'essor des \textbf{matériaux composites} --- notamment les
+stratifiés Carbone/?poxyde (CFRP) et Verre/?poxyde (GFRP) --- a révolutionn?
+la conception structurale, offrant des rapports résistance/masse exceptionnels.
+Cependant, leur comportement ? la rupture est fondamentalement plus complexe que
+celui des métaux classiques~\cite{hashin1980}, impliquant des mécanismes multiples :
+rupture de fibres, fissuration matricielle et \textbf{délaminage interlaminiaire}.
+
+La méthode des ?léments finis ?tendus (XFEM), introduite par Moës et al.~\cite{moes1999}
+et implémentée dans ABAQUS, permet de simuler la propagation de fissures sans remaillage.
+Toutefois, une simulation XFEM complète requiert \textbf{plusieurs heures de calcul}
+par configuration, rendant l'exploration paramétrique prohibitive.
+
+\subsection{Problématique}
+
+\begin{tcolorbox}[colback=IceBlue,colframe=BlueMain,title=\bfseries Problème Central]
+Comment prédire rapidement et précisément le comportement de l'endommagement
+par propagation de fissure dans les matériaux composites et métalliques, en
+remplaçant les simulations XFEM/ABAQUS coûteuses par un modèle surrogate de
+Machine Learning, tout en préservant l'interprétabilit? physique ?
+\end{tcolorbox}
+
+\subsection{Objectifs}
+
+\begin{enumerate}[label=\textbf{O\arabic*.}]
+  \item \textbf{Classification du chemin de fissuration} : prédire le régime
+        de propagation (Stable / Intermédiaire / Instable-Mixte), accuracy $>90\%$.
+  \item \textbf{Détection de l'amorçage} : classification binaire du déclenchement.
+  \item \textbf{Estimation de da/dN} : régresser la vitesse selon la loi de Paris.
+  \item \textbf{Laboratoire intelligent} : intégrer ML, LLM, simulation ABAQUS et
+        gestion de la connaissance dans un système unifi?.
+\end{enumerate}
+
+\subsection{Impact Attendu}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Critère} & \textbf{XFEM/ABAQUS} & \textbf{ML Surrogate} \\
+\midrule
+Temps de calcul       & $\sim 8$ heures   & $< 1$ ms \\
+Gain en vitesse       & ---               & $\times\,2.9\times10^7$ \\
+Exploration paramétrique & Limitée        & Temps réel \\
+Interprétabilit?      & ?levée            & Garantie (SHAP) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Revue de Littérature}
+%% ??????????????????????????????????????????????????????????????????
+
+\subsection{Mécanique de la Rupture et XFEM}
+
+La mécanique de la rupture linéaire-?lastique (MFLE), fondée par Irwin~\cite{irwin1957},
+décrit la rupture via le \textbf{facteur d'intensit? de contrainte} $K_I$.
+Pour une ?prouvette CT selon ASTM E399 :
+
+\begin{equation}
+K_I = \frac{F}{B\sqrt{W}} \cdot f\!\left(\frac{a}{W}\right), \quad
+f\!\left(\alpha\right) = \frac{2+\alpha}{(1-\alpha)^{3/2}}
+\left(0.886 + 4.64\alpha - 13.32\alpha^2 + 14.72\alpha^3 - 5.6\alpha^4\right)
+\label{eq:K_I}
+\end{equation}
+
+avec $F$ la force (N), $B$ l'?paisseur, $W$ la largeur et $\alpha = a/W$.
+La fissure se propage quand $K_I \geq K_{IC}$ (ténacit? critique).
+
+La méthode XFEM~\cite{moes1999} enrichit l'approximation ?léments finis par des
+fonctions de saut $H(\mathbf{x})$ et de singularit? $F_k(\mathbf{x})$ :
+\begin{equation}
+\mathbf{u}^h(\mathbf{x}) = \sum_i N_i(\mathbf{x})\mathbf{u}_i
++ \sum_{j\in\mathcal{S}} N_j(\mathbf{x}) H(\mathbf{x}) \mathbf{a}_j
++ \sum_{k\in\mathcal{T}} N_k(\mathbf{x}) \sum_{\ell=1}^{4} F_\ell(\mathbf{x}) \mathbf{b}_k^\ell
+\label{eq:xfem}
+\end{equation}
+
+\subsection{Critères de Rupture des Composites}
+
+\subsubsection{Critère de Hashin (1980)}
+
+Hashin~\cite{hashin1980} distingue quatre modes de rupture :
+
+\textbf{Rupture fibre --- traction} ($\sigma_{11}\geq 0$) :
+\begin{equation}
+F_f^t = \left(\frac{\sigma_{11}}{X_t}\right)^2
+      + \left(\frac{\tau_{12}}{S_{12}}\right)^2 \geq 1
+\label{eq:hashin_ft}
+\end{equation}
+
+\textbf{Rupture matrice --- traction} ($\sigma_{22}\geq 0$) :
+\begin{equation}
+F_m^t = \left(\frac{\sigma_{22}}{Y_t}\right)^2
+      + \left(\frac{\tau_{12}}{S_{12}}\right)^2 \geq 1
+\label{eq:hashin_mt}
+\end{equation}
+
+\textbf{Rupture matrice --- compression} ($\sigma_{22}<0$) :
+\begin{equation}
+F_m^c = \left(\frac{\sigma_{22}}{2S_{12}}\right)^2
+      + \left[\left(\frac{Y_c}{2S_{12}}\right)^2 - 1\right]\frac{\sigma_{22}}{Y_c}
+      + \left(\frac{\tau_{12}}{S_{12}}\right)^2 \geq 1
+\label{eq:hashin_mc}
+\end{equation}
+
+\subsubsection{Critère de Tsai-Wu (1971)}
+
+\begin{equation}
+F_1\sigma_1 + F_2\sigma_2 + F_{11}\sigma_1^2 + F_{22}\sigma_2^2
++ F_{66}\tau_{12}^2 + 2F_{12}\sigma_1\sigma_2 \leq 1
+\label{eq:tsaiwu}
+\end{equation}
+avec $F_1 = \tfrac{1}{X_t}-\tfrac{1}{X_c}$,
+$F_{11} = \tfrac{1}{X_tX_c}$,
+$F_{12} = -\tfrac{1}{2}\sqrt{F_{11}F_{22}}$.
+
+\subsection{Loi de Paris pour les Composites}
+
+La vitesse de propagation en fatigue~\cite{paris1963} :
+\begin{equation}
+\frac{da}{dN} = C \cdot \Delta K^m
+\label{eq:paris}
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Paramètres de la loi de Paris par type de matériau}
+\label{tab:paris}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Matériau} & \textbf{Type} & $C$ & $m$ \\
+\midrule
+Acier / Aluminium / Titane & Métal         & $1\times10^{-11}$ & 3.0 \\
+CFRP (T300, HM)            & Composite     & $5\times10^{-12}$ & 3.5 \\
+GFRP (E-glass, S-glass)    & Composite     & $2\times10^{-11}$ & 3.2 \\
+Hybride CF/GF              & Composite     & $8\times10^{-12}$ & 3.3 \\
+Tissu Carbone 2D           & Comp. tissu   & $6\times10^{-12}$ & 3.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Machine Learning pour la Mécanique de la Rupture}
+
+\begin{table}[H]
+\centering
+\caption{?tat de l'art --- ML appliqu? ? la mécanique de la rupture}
+\label{tab:sota}
+\begin{tabular}{p{4cm}p{5.5cm}cc}
+\toprule
+\textbf{Auteurs} & \textbf{Contribution} & \textbf{Méthode} & \textbf{Performance} \\
+\midrule
+Moës et al.~\cite{moes1999}     & XFEM sans remaillage          & FEM       & Référence \\
+Zhang et al.~\cite{zhang2020}   & Prédiction $K_I$ par ANN      & ANN       & $R^2{=}0.97$ \\
+Hao et al.~\cite{hao2021}       & Chemin fissuration CFRP       & CNN       & 94\%        \\
+Bock et al.~\cite{bock2019}     & Surrogate RF pour XFEM        & RF        & $\times10^4$ gain \\
+Gu et al.~\cite{gu2018}         & Endommagement progressif      & DL        & 91\%        \\
+Goswami et al.~\cite{goswami2020} & PINN fracture                & PINN      & $R^2{=}0.99$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Présentation du Dataset}
+%% ??????????????????????????????????????????????????????????????????
+
+\subsection{Source et Génération}
+
+Le dataset a ?t? généré synthétiquement ? partir des formulations analytiques
+ASTM E399, de la loi de Paris et des critères de Hashin et Tsai-Wu. Cette
+approche est validée par Bock et al.~\cite{bock2019} qui démontrent la
+pertinence des surrogates ML entraînés sur données simulées.
+
+\begin{table}[H]
+\centering
+\caption{Caractéristiques du dataset unifi?}
+\label{tab:dataset}
+\begin{tabular}{ll}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} \\
+\midrule
+?chantillons total      & 800 \\
+Proportion composites   & 60\% (480 ?chantillons) \\
+Proportion métaux       & 40\% (320 ?chantillons) \\
+Features ML             & 35 \\
+Matériaux composites    & 6 (CFRP T300, CFRP HM, GFRP-E, GFRP-S, Hybride, Tissu) \\
+Matériaux métalliques   & 4 (S355, Inox 316, Al 6061, Ti-6Al-4V) \\
+Géométries              & CT, SEN, DCB, ENF, cruciforme, cylindre \\
+Types de chargement     & 5 (monotone, cyclique, impact, fatigue-T, fatigue-S) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Propriétés des Matériaux Composites}
+
+\begin{table}[H]
+\centering
+\caption{Propriétés mécaniques des matériaux composites du dataset}
+\label{tab:composites}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Matériau} & $E_1$ (GPa) & $E_2$ (GPa) & $G_{12}$ (GPa)
+  & $X_t$ (MPa) & $Y_t$ (MPa) & $S_{12}$ (MPa)
+  & $K_{IC}^I$ (MPa$\sqrt{\text{m}}$) & $V_f$ \\
+\midrule
+CFRP T300/?poxyde  & 140 & 10  & 5.0  & 1500 & 50  & 70  & 0.50 & 0.60 \\
+CFRP HM/?poxyde    & 180 & 8   & 4.5  & 1200 & 40  & 60  & 0.40 & 0.62 \\
+GFRP E-glass       & 45  & 12  & 5.5  & 1000 & 35  & 50  & 0.60 & 0.55 \\
+GFRP S-glass       & 55  & 14  & 6.0  & 1300 & 45  & 60  & 0.65 & 0.58 \\
+Hybride CF/GF      & 90  & 11  & 5.2  & 1200 & 42  & 58  & 0.55 & 0.58 \\
+Tissu Carbone 2D   & 65  & 65  & 5.0  & 700  & 700 & 90  & 0.60 & 0.50 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Distribution du Dataset}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{report_fig1_dataset.png}
+\caption{Distribution du dataset : (a) répartition par type de matériau,
+(b) distribution des classes de fissuration, (c) distributions des features clés.}
+\label{fig:dataset}
+\end{figure}
+
+La Figure~\ref{fig:dataset} r?v?le une répartition ?équilibrée entre composites (60\%)
+et métaux (40\%), avec les classes de propagation stables (44.6\%) et instables (42.8\%)
+bien représentées. La classe intermédiaire (12.6\%) est intentionnellement sous-représentée
+pour refléter la réalit? physique de la transition.
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Analyse Exploratoire des Données (EDA)}
+%% ??????????????????????????????????????????????????????????????????
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{report_fig2_correlation.png}
+\caption{Matrice de corrélation triangulaire inférieure --- variables mécaniques et cibles.}
+\label{fig:correlation}
+\end{figure}
+
+La Figure~\ref{fig:correlation} r?v?le plusieurs observations physiquement cohérentes :
+
+\begin{itemize}
+  \item Forte corrélation entre $\theta_{deg}$ et la classe instable ($r = 0.71$),
+        confirmant l'effet de l'angle de pli sur la propagation en mode mixte.
+  \item L'indice de Hashin est corrél? avec l'amorçage ($r = 0.58$) et la classe
+        instable ($r = 0.52$), validant sa pertinence comme feature composite.
+  \item $K_I$ et $\Delta K$ très corrélés ($r = 0.87$) mais conservés tous deux
+        car $\Delta K$ capture la variabilit? cyclique.
+  \item Anti-corrélation entre $K_{IC}$ et l'initiation ($r = -0.43$) : conforme
+        ? la physique (haute ténacit? $\Rightarrow$ résistance ? l'amorçage).
+\end{itemize}
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Prétraitement et Séparation des Données}
+%% ??????????????????????????????????????????????????????????????????
+
+\subsection{Prétraitement}
+
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Encodage catégoriel} : \texttt{LabelEncoder} sur \texttt{material\_type},
+        \texttt{material}, \texttt{geometry}, \texttt{load\_type}.
+  \item \textbf{Normalisation} : \texttt{StandardScaler} --- $x' = (x-\mu)/\sigma$.
+        Essentiel pour SVM (kernel RBF) et améliore GB.
+  \item \textbf{Valeurs manquantes} : remplacement par la médiane (robuste aux outliers).
+  \item \textbf{Features dérivées} :
+        $r_p = \frac{1}{2\pi}\left(\frac{K_I}{F_y}\right)^2$,
+        $G = K_I^2/E$,
+        risque de délaminage $= K_{II}/K_{IIC}$.
+\end{enumerate}
+
+\subsection{Stratégie de Séparation}
+
+\begin{itemize}
+  \item \textbf{Train/Test} : 80\%/20\% $\Rightarrow$ 640 et 160 ?chantillons.
+  \item \textbf{Stratification} sur \texttt{crack\_path\_class} pour préserver
+        la distribution, notamment la classe intermédiaire sous-représentée.
+  \item \textbf{Cross-validation} : 5-fold \texttt{StratifiedKFold} sur le train
+        pour estimation robuste des hyperparamètres.
+\end{itemize}
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Construction et Entraînement des Modèles ML}
+%% ??????????????????????????????????????????????????????????????????
+
+\subsection{Modèles Sélectionnés}
+
+\subsubsection{Random Forest~\cite{breiman2001}}
+
+Ensemble de $T$ arbres entraînés sur bootstrap, vote majoritaire :
+\begin{equation}
+\hat{y} = \underset{c}{\operatorname{argmax}} \sum_{t=1}^{T}
+\mathbb{1}[h_t(\mathbf{x}) = c]
+\label{eq:rf}
+\end{equation}
+\textit{Hyperparamètres} : $T=300$, profondeur$=20$, min\_samples\_split$=4$.
+
+\subsubsection{Gradient Boosting~\cite{friedman2001}}
+
+Construction séquentielle minimisant la perte résiduelle :
+\begin{equation}
+F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta \cdot h_m(\mathbf{x}), \quad
+h_m = \underset{h}{\operatorname{argmin}} \sum_i \mathcal{L}(y_i, F_{m-1}(x_i)+h(x_i))
+\label{eq:gb}
+\end{equation}
+\textit{Hyperparamètres} : $T=200$, $\eta=0.08$, profondeur$=6$, subsample$=0.85$.
+
+\subsubsection{SVM ? Noyau RBF~\cite{cortes1995}}
+
+\begin{equation}
+K(\mathbf{x}, \mathbf{x}') = \exp\!\left(-\gamma\|\mathbf{x}-\mathbf{x}'\|^2\right)
+\label{eq:rbf}
+\end{equation}
+\textit{Hyperparamètres} : $C=10$, $\gamma=\texttt{scale}$.
+
+%% ??????????????????????????????????????????????????????????????????
+\section{?valuation des Performances}
+%% ??????????????????????????????????????????????????????????????????
+
+\subsection{Résultats Comparatifs}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des modèles ML (jeu de test : 160 ?chantillons)}
+\label{tab:results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modèle} & \textbf{CV Accuracy} & \textbf{Test Accuracy}
+  & \textbf{F1-macro} & \textbf{Rang} \\
+\midrule
+\textbf{Gradient Boosting} & $0.9016 \pm 0.025$ & $\mathbf{0.9500}$
+  & $0.914$ & \textbf{1\textsuperscript{er}} \\
+Random Forest              & $0.8266 \pm 0.027$ & $0.8688$ & $0.738$ & 2 \\
+SVM (RBF)                  & $0.6719 \pm 0.044$ & $0.7125$ & $0.590$ & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{report_fig3_models.png}
+\caption{(a) Comparaison CV vs Test accuracy des trois modèles.
+(b) F1-scores par classe pour le Gradient Boosting.}
+\label{fig:models}
+\end{figure}
+
+\subsection{Rapport de Classification Détaill? --- Gradient Boosting}
+
+\begin{table}[H]
+\centering
+\caption{Rapport de classification --- Gradient Boosting (meilleur modèle)}
+\label{tab:report}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Classe} & \textbf{Precision} & \textbf{Recall}
+  & \textbf{F1-score} & \textbf{Support} \\
+\midrule
+Propagation Stable (Mode I)      & 1.0000 & 0.9722 & 0.9859 & 72 \\
+Propagation Intermédiaire        & 0.8000 & 0.8000 & 0.8000 & 20 \\
+Propagation Instable / Mode Mixte & 0.9429 & 0.9706 & 0.9565 & 68 \\
+\midrule
+\textbf{Accuracy}       & \multicolumn{4}{c}{$\mathbf{0.9500}$} \\
+Macro avg               & 0.9143 & 0.9143 & 0.9141 & 160 \\
+Weighted avg            & 0.9507 & 0.9500 & 0.9502 & 160 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{report_fig4_confusion.png}
+\caption{Matrices de confusion pour les trois modèles sur le jeu de test.}
+\label{fig:confusion}
+\end{figure}
+
+\subsection{Importance des Features}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{report_fig5_features.png}
+\caption{Feature importance (Gini) du Random Forest --- top 12 variables.}
+\label{fig:features}
+\end{figure}
+
+Les features les plus importantes (Figure~\ref{fig:features}) sont :
+\begin{enumerate}
+  \item $\theta_{deg}$ (13.4\%) --- angle de pli : gouverne le mode mixte I+II.
+  \item $K_I$ (7.6\%) --- facteur d'intensit? : moteur direct de la propagation.
+  \item risque de délaminage (7.4\%) --- spécifique aux composites.
+  \item $G$ (?nergie de libération, 7.4\%) --- J-intégrale approchée.
+  \item Contrainte (6.9\%) --- niveau de chargement global.
+  \item Indice de Hashin (5.0\%) --- critère de rupture composite.
+\end{enumerate}
+
+Ces résultats sont \textbf{physiquement cohérents} : les variables de la mécanique
+de la rupture dominent, et les critères composites (Hashin, délaminage) apportent
+une contribution significative confirmant la pertinence du dataset.
+
+\subsection{Analyse Physique}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{report_fig6_physics.png}
+\caption{(a) Courbes de la loi de Paris pour différents matériaux.
+(b) Relation K$_I$ vs indice de Hashin pour les composites, colorée par classe.}
+\label{fig:physics}
+\end{figure}
+
+La Figure~\ref{fig:physics} illustre deux points fondamentaux :
+\begin{itemize}
+  \item Les CFRP et hybrides ont des coefficients $m$ légèrement supérieurs aux métaux
+        ($m=3.5$ vs $3.0$), indiquant une propagation plus sensible ? $\Delta K$.
+  \item La séparation des classes de propagation dans l'espace $(K_I, \text{Hashin})$
+        confirme que ces deux variables constituent un espace discriminant efficace
+        pour les composites.
+\end{itemize}
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Architecture du PhD Complete Lab}
+%% ??????????????????????????????????????????????????????????????????
+
+\subsection{Vue d'Ensemble}
+
+Le PhD Complete Lab est un système intégr? combinant :
+
+\begin{itemize}
+  \item \textbf{Pipeline ML} (10 étapes PADOC) --- surrogate XFEM
+  \item \textbf{8 agents intelligents} --- recherche, rédaction, simulation, découverte
+  \item \textbf{LLM Ollama} (llama3) --- génération et analyse
+  \item \textbf{Base de connaissances vectorielle} (ChromaDB)
+  \item \textbf{Interface Streamlit} (11 pages)
+\end{itemize}
+
+\begin{lstlisting}[language=bash, caption=Structure du projet (37 fichiers Python)]
+phd_complete_lab/
+|- app.py              # Interface Streamlit (1123 lignes)
+|- config.py           # Configuration & materiaux
+|- run_pipeline.py     # Lancement CLI
+|
+|- agents/             # 8 agents intelligents
+|  |- base_agent.py           # Logging, memoire, LLM
+|  |- crack_prediction_agent.py  # ML prediction (NOUVEAU)
+|  |- research_agent.py       # Bibliographie
+|  |- writing_agent.py        # Redaction scientifique
+|  |- literature_agent.py     # ArXiv & articles
+|  |- discovery_agent.py      # Hypotheses & gaps
+|  |- project_agent.py        # Gestion projets
+|  `- simulation_agent.py     # Scripts ABAQUS (CT/DCB/ENF/Plaque)
+|
+|- llm/                # Client Ollama + prompts
+|- knowledge/          # Base vectorielle ChromaDB
+|- ingestion/          # PDF parser + ArXiv downloader
+|- analysis/           # Gaps, tendances, topics, citations
+|- ml/                 # Pipeline ML 10 etapes PADOC
+`- data/               # Datasets, PDFs, embeddings, projets
+\end{lstlisting}
+
+\subsection{Agent de Prédiction --- CrackPredictionAgent}
+
+\begin{lstlisting}[language=Python, caption=Utilisation du CrackPredictionAgent]
+from agents.crack_prediction_agent import CrackPredictionAgent
+
+agent = CrackPredictionAgent()
+result = agent.predict({
+    "material": "CFRP_T300_epoxy",
+    "W_mm": 80.0, "a0_W_ratio": 0.40, "F_kN": 5.0,
+    "theta_deg": 45.0, "R_ratio": 0.1,
+})
+print(result["prediction"]["label"])   # Propagation Stable
+print(result["mechanics"]["K_I"])      # 0.823 MPa*sqrt(m)
+print(result["mechanics"]["hashin"])   # 0.412
+\end{lstlisting}
+
+\subsection{Simulation ABAQUS --- Paramètres Libres}
+
+L'agent de simulation g?n?re des scripts Python ABAQUS complets
+pour 4 types d'?prouvettes avec \textbf{libert? totale} sur tous les paramètres :
+
+\begin{table}[H]
+\centering
+\caption{Paramètres configurables par type de simulation}
+\label{tab:sim_params}
+\begin{tabular}{lp{9cm}}
+\toprule
+\textbf{Script} & \textbf{Paramètres libres} \\
+\midrule
+CT Specimen    & Géométrie (W, B, H, $a_0$/W), matériau, XFEM (critère, pas, enrichissement),
+                 maillage (global, pointe, type d'?lément), chargement, sorties, calcul (CPU/GPU) \\
+DCB Mode I     & $a_0$, L, B, h, $G_{Ic}$, $G_{IIc}$, $\sigma_{max}$, $\tau_{max}$, $K_{nn}$, $K_{ss}$,
+                 exposant B-K ($\eta$), ?paisseur cohésive, maillage \\
+ENF Mode II    & Géométrie 3-point bending, $G_{IIc}$, force centrale \\
+Plaque composite & $L_x$, $L_y$, empilement libre (\textit{p.ex.} [0/45/-45/90]s),
+                   n plis, t pli, conditions aux limites (SSSS/CCCC/...) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Analyse et Discussion}
+%% ??????????????????????????????????????????????????????????????????
+
+\subsection{Interprétation des Résultats}
+
+Le Gradient Boosting atteint $\mathbf{95.0\%}$ d'accuracy, surpassant
+Random Forest (86.9\%) et SVM (71.3\%). Ce résultat est cohérent avec
+Zhang et al.~\cite{zhang2020} ($R^2=0.97$) et Hao et al.~\cite{hao2021}
+(94\% sur CFRP), validant l'approche surrogate ML pour les données XFEM.
+
+\subsection{Spécificit? des Composites}
+
+L'angle de pli $\theta_{deg}$ est la feature la plus importante (13.4\%),
+confirmant que la transition Mode I $\to$ Mode Mixte est principalement
+gouvernée par l'orientation des fibres. Les critères de Hashin et l'indice
+de délaminage contribuent ensemble pour $\sim12\%$, justifiant leur
+intégration dans le dataset composite.
+
+\subsection{Limites}
+
+\begin{enumerate}
+  \item Données synthétiques --- simplifient la géométrie 3D et les défauts de fabrication.
+  \item Empilement simplifi? --- sans couplages CLT ($B_{ij}$, $D_{ij}$).
+  \item Effets environnementaux (humidit?, température) non modélisés.
+  \item Chargements multiaxiaux et thermomécaniques non couverts.
+\end{enumerate}
+
+\subsection{Perspectives}
+
+\begin{itemize}
+  \item \textbf{PINN}~\cite{goswami2020} : contraindre la physique dans le réseau.
+  \item \textbf{Données ABAQUS réelles} : intégration via Python ODB API.
+  \item \textbf{Transfer learning} métal $\to$ composite.
+  \item \textbf{GNN} sur maillage XFEM comme graphe.
+  \item \textbf{Déploiement coupl? ABAQUS-ML} pour optimisation en temps réel.
+\end{itemize}
+
+%% ??????????????????????????????????????????????????????????????????
+\section{Conclusion}
+%% ??????????????????????????????????????????????????????????????????
+
+Ce projet a développ? le \textbf{PhD Complete Lab}, un laboratoire de recherche
+doctoral unifi? combinant :
+
+\begin{enumerate}
+  \item Un pipeline ML complet (10 étapes PADOC) pour la prédiction de
+        l'endommagement, atteignant \textbf{95.0\% d'accuracy} (Gradient Boosting).
+  \item Une modélisation physique rigoureuse : critères de Hashin, Tsai-Wu,
+        loi de Paris et formulations ASTM E399.
+  \item Un système multi-agents avec LLM (Ollama/llama3), simulation ABAQUS,
+        gestion bibliographique et interface Streamlit complète.
+  \item Un générateur de scripts ABAQUS avec libert? totale sur tous les paramètres.
+\end{enumerate}
+
+Le gain computationnel --- de $\sim 8$h (XFEM) ? $<1$\,ms (ML), soit un facteur
+$\mathbf{\times 2.9\times10^7}$ --- ouvre la voie ? l'optimisation paramétrique
+et ? la maintenance prédictive des structures composites aéronautiques.
+
+%% ?? Références ??????????????????????????????????????????????????????
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem{moes1999}
+N.~Moës, J.~Dolbow, T.~Belytschko,
+``A finite element method for crack growth without remeshing,''
+\textit{Int.\ J.\ Num.\ Meth.\ Eng.},
+vol.~46, pp.~131--150, 1999.
+
+\bibitem{irwin1957}
+G.R.~Irwin,
+``Analysis of stresses and strains near the end of a crack traversing a plate,''
+\textit{J.\ Appl.\ Mech.}, vol.~24, pp.~361--364, 1957.
+
+\bibitem{hashin1980}
+Z.~Hashin,
+``Failure criteria for unidirectional fiber composites,''
+\textit{J.\ Appl.\ Mech.}, vol.~47, pp.~329--334, 1980.
+
+\bibitem{tsaiwu1971}
+S.W.~Tsai, E.M.~Wu,
+``A general theory of strength for anisotropic materials,''
+\textit{J.\ Composite Materials}, vol.~5, pp.~58--80, 1971.
+
+\bibitem{paris1963}
+P.C.~Paris, F.~Erdogan,
+``A critical analysis of crack propagation laws,''
+\textit{J.\ Basic Eng.}, vol.~85, pp.~528--533, 1963.
+
+\bibitem{zhang2020}
+W.~Zhang, A.~Tabiei,
+``Machine learning prediction of stress intensity factors,''
+\textit{Composite Structures}, vol.~244, p.~112145, 2020.
+
+\bibitem{hao2021}
+J.~Hao, C.~Liu, T.~Zhang,
+``Deep learning for crack path prediction in CFRP laminates,''
+\textit{Composites Part B}, vol.~209, p.~108960, 2021.
+
+\bibitem{gu2018}
+J.~Gu et al.,
+``Machine learning for progressive damage in composite laminates,''
+\textit{Composites Science and Technology}, vol.~164, pp.~324--334, 2018.
+
+\bibitem{bock2019}
+F.E.~Bock et al.,
+``Review of machine learning in continuum materials mechanics,''
+\textit{Frontiers in Materials}, vol.~6, p.~110, 2019.
+
+\bibitem{goswami2020}
+S.~Goswami et al.,
+``Transfer learning enhanced PINN for phase-field fracture,''
+\textit{Theor.\ Appl.\ Fract.\ Mech.}, vol.~106, p.~102447, 2020.
+
+\bibitem{breiman2001}
+L.~Breiman,
+``Random forests,''
+\textit{Machine Learning}, vol.~45, pp.~5--32, 2001.
+
+\bibitem{friedman2001}
+J.H.~Friedman,
+``Greedy function approximation: a gradient boosting machine,''
+\textit{Annals of Statistics}, vol.~29, pp.~1189--1232, 2001.
+
+\bibitem{cortes1995}
+C.~Cortes, V.~Vapnik,
+``Support-vector networks,''
+\textit{Machine Learning}, vol.~20, pp.~273--297, 1995.
+
+\bibitem{puck1998}
+A.~Puck, H.~Schürmann,
+``Failure analysis of FRP laminates,''
+\textit{Composites Science and Technology}, vol.~58, pp.~1045--1067, 1998.
+
+\bibitem{davies1998}
+P.~Davies, B.R.K.~Blackman,
+``Standard test methods for delamination resistance,''
+\textit{Applied Composite Materials}, vol.~5, pp.~345--364, 1998.
+
+\end{thebibliography}
+
+\end{document}

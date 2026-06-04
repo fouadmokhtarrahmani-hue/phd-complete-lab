@@ -1,0 +1,872 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{left=2.2cm,right=2.2cm,top=2.8cm,bottom=2.8cm}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks,colorlinks=true,linkcolor=NavyBlue,urlcolor=BlueLink]{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{mdframed}
+
+
+%% e Couleurs eeeeeeeeeeeeeeeeeeeeeeeeeeee
+\definecolor{NavyBlue}{RGB}{15,36,68}
+\definecolor{BlueMain}{RGB}{37,99,235}
+\definecolor{BlueLink}{RGB}{29,78,216}
+\definecolor{GreenOK}{RGB}{22,163,74}
+\definecolor{RedErr}{RGB}{185,28,28}
+\definecolor{YellowWarn}{RGB}{180,83,9}
+\definecolor{GrayText}{RGB}{100,116,139}
+\definecolor{CodeBG}{RGB}{15,23,42}
+\definecolor{CodeFG}{RGB}{226,232,240}
+\definecolor{InlineBG}{RGB}{241,245,249}
+\definecolor{InlineFG}{RGB}{15,36,68}
+\definecolor{TipBG}{RGB}{240,253,244}
+\definecolor{TipBorder}{RGB}{22,163,74}
+\definecolor{WarnBG}{RGB}{255,251,235}
+\definecolor{WarnBorder}{RGB}{180,83,9}
+\definecolor{ErrBG}{RGB}{254,242,242}
+\definecolor{ErrBorder}{RGB}{185,28,28}
+\definecolor{InfoBG}{RGB}{239,246,255}
+\definecolor{InfoBorder}{RGB}{37,99,235}
+
+%% e Listings eeeeeeeeeeeeeeeeeeeeeeeeeeee
+\lstdefinestyle{terminal}{
+  backgroundcolor=\color{CodeBG},
+  basicstyle=\ttfamily\small\color{CodeFG},
+  keywordstyle=\color{cyan},
+  commentstyle=\color{GrayText},
+  stringstyle=\color{green!60!white},
+  frame=none, numbers=none,
+  breaklines=true, showstringspaces=false,
+  xleftmargin=12pt, xrightmargin=12pt,
+  aboveskip=6pt, belowskip=6pt,
+}
+\lstdefinestyle{python}{
+  language=Python,
+  backgroundcolor=\color{InlineBG},
+  basicstyle=\ttfamily\small\color{InlineFG},
+  keywordstyle=\bfseries\color{BlueMain},
+  commentstyle=\color{GrayText},
+  stringstyle=\color{GreenOK},
+  frame=leftline, framerule=3pt, rulecolor=\color{BlueMain},
+  numbers=left, numberstyle=\tiny\color{GrayText},
+  breaklines=true, showstringspaces=false,
+  xleftmargin=22pt, xrightmargin=6pt,
+  aboveskip=8pt, belowskip=8pt,
+}
+\lstdefinestyle{bash}{
+  language=bash,
+  backgroundcolor=\color{CodeBG},
+  basicstyle=\ttfamily\small\color{CodeFG},
+  keywordstyle=\color{cyan}\bfseries,
+  commentstyle=\color{GrayText},
+  stringstyle=\color{green!70!white},
+  frame=none, numbers=none,
+  breaklines=true, showstringspaces=false,
+  xleftmargin=12pt, xrightmargin=12pt,
+  aboveskip=6pt, belowskip=6pt,
+}
+
+%% e Boîtes eeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{tipbox}[1][]{
+  colback=TipBG, colframe=TipBorder, coltitle=white,
+  fonttitle=\bfseries, title={#1},
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  breakable, arc=4pt
+}
+\newtcolorbox{warnbox}[1][]{
+  colback=WarnBG, colframe=WarnBorder, coltitle=white,
+  fonttitle=\bfseries, title={#1},
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  breakable, arc=4pt
+}
+\newtcolorbox{errbox}[1][]{
+  colback=ErrBG, colframe=ErrBorder, coltitle=white,
+  fonttitle=\bfseries, title={#1},
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  breakable, arc=4pt
+}
+\newtcolorbox{infobox}[1][]{
+  colback=InfoBG, colframe=InfoBorder, coltitle=white,
+  fonttitle=\bfseries, title={#1},
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  breakable, arc=4pt
+}
+
+%% e Commandes utiles eeeeeeeeeeeeeeeeeeeeeeee
+\newcommand{\cmd}[1]{\colorbox{InlineBG}{\texttt{\small\color{InlineFG}#1}}}
+\newcommand{\file}[1]{\texttt{\color{BlueMain}#1}}
+\newcommand{\step}[1]{\vspace{4pt}\noindent\textcolor{NavyBlue}{\textbf{#1}}\vspace{2pt}}
+\newcommand{\ok}{\textcolor{GreenOK}{\textbf{[OK]}}}
+\newcommand{\err}{\textcolor{RedErr}{\textbf{[ERREUR]}}}
+
+%% e En-tête / Pied de page eeeeeeeeeeeeeeeeeeeee
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{GrayText}{PhD Complete Lab --- Guide d'Installation et de Demarrage}}
+\fancyhead[R]{\small\textcolor{GrayText}{Mokhtar Rahmani FOUAD}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%% e Titres eeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\titleformat{\section}{\Large\bfseries\color{NavyBlue}}{}{0em}{\thesection\quad}[\color{BlueMain}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{BlueMain}}{}{0em}{\thesubsection\quad}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{BlueMain!80}}{}{0em}{\thesubsubsection\quad}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\begin{document}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+%% e Page de titre eeeeeeeeeeeeeeeeeeeeeeeee?
+\begin{titlepage}
+\pagecolor{NavyBlue}
+\color{white}
+\begin{center}
+\vspace*{1.5cm}
+
+{\Huge\bfseries PhD Complete Lab}\\[0.5cm]
+{\LARGE\bfseries Guide d'Installation et de Demarrage}\\[0.3cm]
+{\large\itshape Documentation Technique Complete}\\[1.5cm]
+
+\textcolor{BlueMain}{\rule{0.6\linewidth}{2pt}}\\[1.2cm]
+
+\begin{tabular}{@{}ll@{}}
+{\large\textbf{Version :}}     & {\large 3.0.0} \\[0.3cm]
+{\large\textbf{Doctorant :}}   & {\large Mokhtar Rahmani FOUAD} \\[0.3cm]
+{\large\textbf{Établissement :}} & {\large ENP --- Génie Mécanique} \\[0.3cm]
+{\large\textbf{Formation :}}   & {\large PADOC --- IA 2025--2026} \\[0.3cm]
+{\large\textbf{Thème :}}       & {\large Prédiction de l'endommagement} \\
+                                & {\large par propagation de fissure} \\
+                                & {\large (XFEM/ABAQUS + ML)} \\
+\end{tabular}\\[1.5cm]
+
+\textcolor{BlueMain}{\rule{0.6\linewidth}{2pt}}\\[1cm]
+
+{\normalsize\textcolor{gray!50!white}{\today}}
+\end{center}
+\end{titlepage}
+\nopagecolor
+
+\tableofcontents
+\newpage
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Vue d'Ensemble du Laboratoire}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\subsection{Qu'est-ce que le PhD Complete Lab ?}
+
+Le \textbf{PhD Complete Lab} est un laboratoire de recherche doctoral unifié
+combinant Machine Learning, LLM et simulation ABAQUS pour la prédiction de
+l'endommagement par propagation de fissure dans les matériaux composites et
+métalliques.
+
+\begin{infobox}[Caracteristiques Principales]
+\begin{itemize}[noitemsep]
+  \item \textbf{37 fichiers Python} organisés en 8 modules
+  \item \textbf{8 agents intelligents} (Prédiction, Recherche, Rédaction, Simulation...)
+  \item \textbf{Pipeline ML} complet 10 étapes PADOC --- Accuracy \textbf{95.0\%}
+  \item \textbf{Interface Streamlit} --- 11 pages interactives
+  \item \textbf{LLM} via Ollama (llama3, mistral...) --- auto-détection
+  \item \textbf{ABAQUS Scripts} --- CT, DCB, ENF, Plaque --- paramètres totalement libres
+\end{itemize}
+\end{infobox}
+
+\subsection{Architecture Generale}
+
+\begin{lstlisting}[style=bash, caption=Structure du projet]
+phd_complete_lab/
+|-- app.py                    <- Interface Streamlit principale
+|-- config.py                 <- Configuration & materiaux
+|-- run_pipeline.py           <- Pipeline ML en ligne de commande
+|-- requirements.txt          <- Dependances Python
+|
+|-- agents/                   <- 8 agents intelligents
+|   |-- base_agent.py
+|   |-- crack_prediction_agent.py
+|   |-- research_agent.py
+|   |-- writing_agent.py
+|   |-- literature_agent.py
+|   |-- discovery_agent.py
+|   |-- project_agent.py
+|   `-- simulation_agent.py
+|
+|-- llm/                      <- Client LLM Ollama
+|   |-- ollama_client.py
+|   |-- prompts.py
+|   `-- generator.py
+|
+|-- knowledge/                <- Base de connaissances
+|   |-- vector_store.py       <- ChromaDB / JSON fallback
+|   |-- embeddings.py
+|   `-- retriever.py
+|
+|-- ingestion/                <- Ingestion de donnees
+|   |-- pdf_parser.py
+|   |-- arxiv_downloader.py
+|   `-- chunker.py
+|
+|-- analysis/                 <- Analyses scientifiques
+|   |-- gap_detector.py
+|   |-- trend_analyzer.py
+|   |-- topic_modeling.py
+|   `-- citation_graph.py
+|
+|-- ml/                       <- Pipeline ML PADOC
+|   |-- data_generator.py
+|   `-- pipeline.py
+|
+|-- utils/                    <- Utilitaires
+|   |-- helpers.py
+|   `-- logger.py
+|
+`-- data/                     <- Donnees et resultats
+    |-- synthetic/            <- Datasets generes
+    |-- pdfs/                 <- Articles PDF
+    |-- embeddings/           <- Index vectoriel
+    |-- projects/             <- Projets de recherche
+    `-- cache/                <- Cache temporaire
+\end{lstlisting}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Prerequis Systeme}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\subsection{Systemes d'Exploitation Supportés}
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{OS} & \textbf{Version minimale} & \textbf{Testé} & \textbf{Recommandé} \\
+\midrule
+Windows & 10 / 11 (64-bit) & \ok & Windows 11 \\
+Linux   & Ubuntu 20.04+    & \ok & Ubuntu 22.04 LTS \\
+macOS   & 12 (Monterey)+   & \ok & macOS 14 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Materiel Requis}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Composant} & \textbf{Minimum} & \textbf{Recommandé} \\
+\midrule
+RAM         & 4 GB   & 8 GB (16 GB avec LLM) \\
+CPU         & 2 cœurs & 4+ cœurs \\
+Stockage    & 2 GB   & 10 GB (avec modèles Ollama) \\
+GPU         & Optionnel & NVIDIA 4GB+ (pour Ollama) \\
+Internet    & Requis (installation) & Requis \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Logiciels Prerequis}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Python 3.9 ou supérieur} (3.10 / 3.11 recommandé)
+  \item \textbf{pip} (gestionnaire de paquets Python, inclus avec Python 3.4+)
+  \item \textbf{Git} (optionnel, pour cloner depuis GitHub)
+  \item \textbf{Ollama} (optionnel, pour activer le LLM)
+\end{enumerate}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Installation}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\subsection{étape 1 --- Vérifier Python}
+
+Ouvrez un terminal (Invite de commandes / PowerShell sur Windows,
+Terminal sur Linux/macOS) et tapez :
+
+\begin{lstlisting}[style=terminal]
+python --version
+# ou
+python3 --version
+\end{lstlisting}
+
+Vous devriez voir : \cmd{Python 3.10.x} ou supérieur.
+
+\begin{warnbox}[Si Python n'est pas installé]
+TélTéléchargez Python depuis \url{https://www.python.org/downloads/}\\
+\textbf{Important (Windows) :} Cochez \textbf{"Add Python to PATH"} lors de l'installation.
+\end{warnbox}
+
+\subsection{étape 2 --- Préparer le Projet}
+
+\subsubsection{Option A --- Depuis un fichier ZIP (recommandé)}
+
+\begin{lstlisting}[style=terminal]
+# 1. Extraire le fichier ZIP telecharge
+#    Clic droit > "Extraire tout" (Windows)
+#    ou : unzip phd_complete_lab_v3_final.zip
+
+# 2. Naviguer dans le dossier extrait
+cd phd_complete_lab_v3_final/phd_complete_lab
+#    (Windows : cd C:\Users\FOUAD\Desktop\phd_complete_lab_v3_final\phd_complete_lab)
+\end{lstlisting}
+
+\subsubsection{Option B --- Depuis GitHub}
+
+\begin{lstlisting}[style=terminal]
+git clone https://github.com/votre-username/phd-complete-lab.git
+cd phd-complete-lab
+\end{lstlisting}
+
+\subsection{étape 3 --- Environnement Virtuel (Recommandé)}
+
+Un environnement virtuel isole les dependances du projet :
+
+\begin{lstlisting}[style=terminal]
+# Creer l'environnement
+python -m venv venv_phd
+
+# Activer l'environnement
+# --- Windows (PowerShell) :
+venv_phd\Scripts\Activate.ps1
+# --- Windows (Invite de commandes) :
+venv_phd\Scripts\activate.bat
+# --- Linux / macOS :
+source venv_phd/bin/activate
+
+# Verifier l'activation (le prompt change)
+# (venv_phd) C:\...\phd_complete_lab>
+\end{lstlisting}
+
+\begin{tipbox}[Bonne pratique]
+Toujours activer l'environnement virtuel avant de travailler sur le projet.
+Pour le desactiver plus tard : taper \cmd{deactivate}
+\end{tipbox}
+
+\subsection{étape 4 --- Installation des Dependances}
+
+\begin{lstlisting}[style=terminal]
+# Installation depuis requirements.txt
+pip install -r requirements.txt
+\end{lstlisting}
+
+Cela installera automatiquement :
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Package} & \textbf{Usage} & \textbf{Version} \\
+\midrule
+scikit-learn   & ML (RF, GB, SVM)        & $\geq$ 1.3.0 \\
+numpy          & Calcul numérique         & $\geq$ 1.24.0 \\
+pandas         & Manipulation données     & $\geq$ 2.0.0 \\
+matplotlib     & Visualisations           & $\geq$ 3.7.0 \\
+seaborn        & Heatmaps, graphiques     & $\geq$ 0.12.0 \\
+streamlit      & Interface web            & $\geq$ 1.28.0 \\
+joblib         & Sauvegarde modèles       & $\geq$ 1.3.0 \\
+requests       & Appels LLM / ArXiv      & $\geq$ 2.31.0 \\
+chromadb       & Base vectorielle         & $\geq$ 0.4.0 \\
+xgboost        & Gradient Boosting avanc? & $\geq$ 1.7.0 \\
+shap           & Interprétabilité? ML      & $\geq$ 0.42.0 \\
+pdfplumber     & Lecture PDF              & $\geq$ 0.9.0 \\
+plotly         & Graphiques interactifs   & $\geq$ 5.15.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tipbox}[Si une erreur apparaît lors de pip install]
+\begin{lstlisting}[style=terminal]
+# Mettre a jour pip d'abord
+python -m pip install --upgrade pip
+
+# Puis reessayer
+pip install -r requirements.txt
+
+# Si un package specifique echoue, l'installer manuellement
+pip install nom_du_package
+\end{lstlisting}
+\end{tipbox}
+
+\subsection{étape 5 --- Vérification de l'Installation}
+
+\begin{lstlisting}[style=python, caption=Vérification rapide]
+# Lancer ce script pour verifier toutes les dependances
+python -c "
+import sklearn, numpy, pandas, matplotlib, streamlit
+import joblib, requests, seaborn
+print('Toutes les dependances principales sont OK !')
+print(f'  scikit-learn : {sklearn.__version__}')
+print(f'  numpy        : {numpy.__version__}')
+print(f'  pandas       : {pandas.__version__}')
+print(f'  streamlit    : {streamlit.__version__}')
+"
+\end{lstlisting}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Installation du LLM (Ollama) --- Optionnel}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\begin{infobox}[Information]
+Le laboratoire fonctionne \textbf{entièrement sans LLM}. Le LLM active uniquement
+les fonctions de génération de texte (hypothèses, revues, explication des prédictions).
+Toutes les fonctions ML, simulation et analyse sont disponibles hors-ligne.
+\end{infobox}
+
+\subsection{Installation d'Ollama}
+
+\subsubsection{Windows}
+\begin{lstlisting}[style=terminal]
+# Telecharger depuis : https://ollama.ai/download/windows
+# Executer le fichier OllamaSetup.exe
+# Ollama s'installe et demarre automatiquement
+\end{lstlisting}
+
+\subsubsection{Linux}
+\begin{lstlisting}[style=bash]
+curl -fsSL https://ollama.ai/install.sh | sh
+\end{lstlisting}
+
+\subsubsection{macOS}
+\begin{lstlisting}[style=terminal]
+# Telecharger depuis : https://ollama.ai/download/mac
+# Ou via Homebrew :
+brew install ollama
+\end{lstlisting}
+
+\subsection{Demarrage d'Ollama et Installation d'un Modèle}
+
+\begin{lstlisting}[style=bash]
+# 1. Demarrer le serveur Ollama
+ollama serve
+
+# 2. Dans un AUTRE terminal, installer un modele
+# Option A : llama3 (recommande, ~4.7 GB)
+ollama pull llama3
+
+# Option B : mistral (plus leger, ~4.1 GB)
+ollama pull mistral
+
+# Option C : llama3.2 (version legere, ~2 GB)
+ollama pull llama3.2
+
+# 3. Verifier les modeles installes
+ollama list
+\end{lstlisting}
+
+\begin{warnbox}[Espace disque requis]
+\begin{itemize}[noitemsep]
+  \item llama3 : \textbf{4.7 GB}
+  \item mistral : \textbf{4.1 GB}
+  \item llama3.2 : \textbf{2.0 GB}
+\end{itemize}
+Assurez-vous d'avoir suffisamment d'espace avant de télécharger.
+\end{warnbox}
+
+\subsection{Auto-Détection du Modèle}
+
+Le laboratoire \textbf{détecte automatiquement} le modèle disponible dans cet ordre :
+
+\begin{lstlisting}[style=python]
+# Priorite de detection (llm/ollama_client.py)
+preferred = ["llama3", "llama3.1", "llama3.2",
+             "llama2", "mistral", "phi3",
+             "gemma", "qwen2", "deepseek-r1"]
+# Le premier modele installe est utilise automatiquement
+\end{lstlisting}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Premier Demarrage}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\subsection{Option A --- Pipeline ML en Ligne de Commande}
+
+\begin{lstlisting}[style=bash]
+# Depuis le dossier phd_complete_lab/
+python run_pipeline.py
+\end{lstlisting}
+
+\textbf{Ce que fait cette commande :}
+\begin{enumerate}[noitemsep]
+  \item Génère le dataset unifié (800 échantillons --- métaux + composites)
+  \item Entraîne les 3 modèles ML (RF, GB, SVM) avec cross-validation 5-fold
+  \item Sauvegarde le meilleur modèle dans \file{models/best\_crack\_model.joblib}
+  \item Génère 7 figures dans \file{results/figures/}
+  \item Affiche les résultats complets (10 étapes PADOC)
+\end{enumerate}
+
+\textbf{Durée estimée :} 2 ? 5 minutes selon le CPU.
+
+\textbf{Sortie attendue :}
+
+\begin{lstlisting}[style=terminal]
+====================================================================
+  PhD Complete Lab - Pipeline ML (10 etapes PADOC)
+  Fissuration XFEM - Composites & Metaux
+====================================================================
+[1/3] Generation des donnees...
+   Dataset : (800, 45) | metal:320 | composite:480
+[2/3] Pipeline ML...
+[Random Forest]     CV: 0.8266 +/- 0.027
+[Gradient Boosting] CV: 0.9016 +/- 0.025
+[SVM (RBF)]         CV: 0.6719 +/- 0.044
+[3/3] Resume:
+  Meilleur modele : Gradient Boosting
+  Test Accuracy   : 0.9500
+  Figures         : results/figures/
+  Modele          : models/best_crack_model.joblib
+====================================================================
+\end{lstlisting}
+
+\subsection{Option B --- Interface Web Streamlit}
+
+\begin{lstlisting}[style=bash]
+# Demarrer l'interface web
+streamlit run app.py
+\end{lstlisting}
+
+Le navigateur s'ouvre automatiquement ? l'adresse :
+\begin{center}
+\cmd{http://localhost:8501}
+\end{center}
+
+Si le navigateur ne s'ouvre pas automatiquement, copiez cette URL manuellement.
+
+\begin{tipbox}[Arrêter l'application]
+Dans le terminal, appuyez sur \textbf{Ctrl+C} pour arrêter Streamlit.
+\end{tipbox}
+
+\subsection{Ordre de Demarrage Recommandé}
+
+\begin{lstlisting}[style=bash]
+# Terminal 1 (si LLM actif)
+ollama serve
+
+# Terminal 2
+cd phd_complete_lab
+source venv_phd/bin/activate      # Linux/macOS
+# ou : venv_phd\Scripts\activate  # Windows
+
+python run_pipeline.py            # Optionnel (pre-entraine)
+streamlit run app.py              # Interface principale
+\end{lstlisting}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Guide des 11 Pages de l'Interface}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\begin{center}
+\begin{tabular}{clp{9cm}}
+\toprule
+\textbf{Page} & \textbf{Nom} & \textbf{Description} \\
+\midrule
+1 & Accueil & Tableau de bord KPIs, architecture du lab, statut LLM \\
+2 & EDA & Analyse exploratoire : distributions, corrélations, classes \\
+3 & Composites & Propriétés des 6 matériaux composites, critères de rupture \\
+4 & Modèles ML & Comparaison RF/GB/SVM, matrices de confusion, features \\
+5 & Prédiction & Prédiction temps réel (métal, composite, personnalis?) \\
+6 & Simulation XFEM & Génération scripts ABAQUS (CT/DCB/ENF/Plaque) \\
+7 & Bibliographie & Recherche refs, ArXiv, revue littérature, BibTeX \\
+8 & Rédaction & Rédaction sections, résum?, critique de texte \\
+9 & Découverte & Hypothèses, cartographie domaine, tendances 2024--25 \\
+10 & Projets & Création/gestion projets, taches, notes \\
+11 & Base de Connaissances & Indexation documents, recherche sémantique \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Utilisation des Fonctionnalités Clés}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\subsection{Prédiction ML --- Page 5}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item Choisir le type : \textbf{Métallique} / \textbf{Composite} / \textbf{Personnalis?}
+  \item Pour \textit{Métallique} : sélectionner acier S355, inox 316, Al 6061 ou Ti-6Al-4V
+  \item Pour \textit{Composite} : sélectionner CFRP T300, CFRP HM, GFRP-E, GFRP-S, Hybride ou Tissu
+  \item Pour \textit{Personnalis?} : entrer directement $E$, $\nu$, $F_y$, $K_{IC}$ etc.
+  \item Ajuster les paramètres : $W$, $B$, $a_0/W$, $F$, $R$, angle $\theta$
+  \item Cliquer \textbf{"Prédire"}
+  \item \textbf{Résultats} : classe, confiance, $K_I$, Hashin, délaminage, da/dN
+  \item Si LLM actif : explication physique automatique
+\end{enumerate}
+
+\subsection{Simulation ABAQUS --- Page 6}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item Choisir le type : \textbf{CT Specimen} / \textbf{DCB} / \textbf{ENF} / \textbf{Plaque}
+  \item Choisir la source matériau : \textbf{Bibliothèque} ou \textbf{Personnalis?}
+  \item Pour CT : configurer les 6 catégories de paramètres via les onglets :
+    \begin{itemize}[noitemsep]
+      \item \textbf{Géométrie} : $W$, $B$, $H$, $a_0/W$, rayon trous
+      \item \textbf{Matériau} : $E$, $\nu$, $F_y$, $F_u$, $E_1$, $X_t$, $G_{Ic}$...
+      \item \textbf{Chargement} : $F_{max}$, type, incréments, $R$
+      \item \textbf{XFEM} : critère, pas de propagation, enrichissement
+      \item \textbf{Maillage} : taille globale, pointe de fissure, type d'element
+      \item \textbf{Sorties} : SIF, J-intégrale, PENER, déplacement
+      \item \textbf{Calcul} : CPUs, GPUs, mémoire RAM
+    \end{itemize}
+  \item Cliquer \textbf{"Génèrer Script"}
+  \item \textbf{Télécharger} le fichier \file{.py} et l'executer dans ABAQUS CAE
+\end{enumerate}
+
+\subsection{Bibliographie --- Page 7}
+
+\begin{itemize}[noitemsep]
+  \item \textbf{Recherche locale} : parmi les 15 references intégrées
+  \item \textbf{ArXiv} : recherche en ligne (connexion internet requise)
+  \item \textbf{Revue de littérature} : générée automatiquement (LLM si disponible)
+  \item \textbf{Export BibTeX} : télécharger le fichier \file{.bib}
+  \item \textbf{Analyse des gaps} : lacunes identifiées + directions de recherche
+\end{itemize}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Résolution des Problèmes Fréquents}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\subsection{Erreurs ? l'installation}
+
+\begin{errbox}[ModuleNotFoundError: No module named 'xxx']
+\begin{lstlisting}[style=terminal]
+pip install xxx
+# ou reinstaller toutes les dependances :
+pip install -r requirements.txt --force-reinstall
+\end{lstlisting}
+\end{errbox}
+
+\begin{errbox}[ERROR: Could not build wheels for chromadb]
+\begin{lstlisting}[style=terminal]
+# Installer les outils de compilation
+# Windows : installer Visual C++ Build Tools
+# Linux :
+sudo apt-get install build-essential python3-dev
+# macOS :
+xcode-select --install
+
+pip install chromadb
+\end{lstlisting}
+\end{errbox}
+
+\begin{errbox}[Streamlit : address already in use]
+\begin{lstlisting}[style=bash]
+# Changer le port
+streamlit run app.py --server.port 8502
+\end{lstlisting}
+\end{errbox}
+
+\subsection{Erreurs LLM Ollama}
+
+\begin{errbox}[Erreur LLM: 404 Not Found]
+\begin{lstlisting}[style=bash]
+# Le modele n'est pas installe. Installer un modele :
+ollama pull llama3
+# ou
+ollama pull mistral
+\end{lstlisting}
+\end{errbox}
+
+\begin{errbox}[ConnectionError: Cannot connect to Ollama]
+\begin{lstlisting}[style=bash]
+# Ollama n'est pas demarre. Lancer :
+ollama serve
+# Dans un autre terminal, verifier :
+ollama list
+\end{lstlisting}
+\end{errbox}
+
+\begin{tipbox}[Mode hors-ligne LLM]
+Si Ollama n'est pas disponible, le lab fonctionne normalement.
+L'indicateur dans la sidebar affiche \textbf{LLM : Hors-ligne} en rouge.
+Toutes les fonctions ML, simulation et bibliographie restent disponibles.
+\end{tipbox}
+
+\subsection{Erreurs de Simulation ABAQUS}
+
+\begin{warnbox}[Le script Python généré ne fonctionne pas dans ABAQUS]
+Les scripts générés nécessitent \textbf{ABAQUS 6.14 ou supérieur}.
+Ils s'exécutent dans le \textbf{kernel Python d'ABAQUS} (pas Python standard) :
+\begin{lstlisting}[style=bash]
+# Depuis ABAQUS CAE : File > Run Script > selectionner le .py
+# Depuis la ligne de commande ABAQUS :
+abaqus cae script=CT_acier_S355_XFEM.py
+\end{lstlisting}
+\end{warnbox}
+
+\subsection{Performance lente}
+
+\begin{warnbox}[Pipeline ML lent]
+\begin{lstlisting}[style=python]
+# Reduire le nombre d'echantillons dans config.py
+N_SAMPLES = 200   # au lieu de 800 (par defaut)
+# Et reduire les estimateurs :
+RF_PARAMS = {"n_estimators": 50, ...}  # au lieu de 300
+\end{lstlisting}
+\end{warnbox}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Configuration Avancée}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\subsection{Modifier les Paramètres du Projet}
+
+Tous les paramètres sont centralisés dans \file{config.py} :
+
+\begin{lstlisting}[style=python, caption=config.py --- paramètres principaux]
+# e LLM eeeeeeeeeeeeeeeeeeeeeeeeeeeee
+LLM_MODEL       = "llama3"              # Modele prefere
+LLM_BASE_URL    = "http://localhost:11434"
+LLM_TEMPERATURE = 0.3                   # 0=deterministe, 1=creatif
+
+# e ML Dataset eeeeeeeeeeeeeeeeeeeeeeeee?
+N_SAMPLES    = 800    # Nombre d'echantillons (200-2000)
+TEST_SIZE    = 0.20   # Part du jeu de test (0.10-0.30)
+N_CV_FOLDS   = 5      # Nombre de folds cross-validation
+
+# e Modeles ML eeeeeeeeeeeeeeeeeeeeeeeee?
+RF_PARAMS = {"n_estimators": 300, "max_depth": 20, ...}
+GB_PARAMS = {"n_estimators": 200, "learning_rate": 0.08, ...}
+SVM_PARAMS= {"C": 10, "kernel": "rbf", ...}
+\end{lstlisting}
+
+\subsection{Ajouter un Nouveau Matériau}
+
+Pour ajouter un matériau composite ou métallique personnalis? :
+
+\begin{lstlisting}[style=python, caption=Ajouter dans config.py]
+# e Nouveau materiau composite eeeeeeeeeeeeeeeeee
+COMPOSITE_MATERIALS["Mon_Composite"] = {
+    "E1": 120e3,   # Module longitudinal (MPa)
+    "E2": 9e3,     # Module transverse (MPa)
+    "G12": 4.5e3,  # Module cisaillement (MPa)
+    "nu12": 0.32,  # Coefficient de Poisson
+    "Xt": 1400,    # Resistance traction fibre (MPa)
+    "Xc": 1100,    # Resistance compression fibre (MPa)
+    "Yt": 45,      # Resistance traction matrice (MPa)
+    "Yc": 180,     # Resistance compression matrice (MPa)
+    "S12": 65,     # Resistance cisaillement (MPa)
+    "K_IC_I":  0.45,  # Tenacite mode I (MPa*sqrt(m))
+    "K_IC_II": 1.10,  # Tenacite mode II (MPa*sqrt(m))
+    "Vf": 0.58,        # Fraction volumique fibres
+    "rho": 1.62,       # Densite (g/cm3)
+    "type": "CFRP",    # Type (CFRP/GFRP/Hybrid/CFRP_woven)
+    "description": "Mon materiau personnalise",
+}
+\end{lstlisting}
+
+\begin{warnbox}[Attention]
+Après modification de \file{config.py}, relancez \cmd{streamlit run app.py}
+pour que les changements soient pris en compte.
+\end{warnbox}
+
+\subsection{Utiliser le Lab en Python pur (sans Streamlit)}
+
+\begin{lstlisting}[style=python, caption=Utilisation programmatique]
+import sys
+sys.path.insert(0, r"C:\chemin\vers\phd_complete_lab")
+
+# Prediction ML
+from agents.crack_prediction_agent import CrackPredictionAgent
+agent = CrackPredictionAgent()
+result = agent.predict({
+    "material": "CFRP_T300_epoxy",
+    "W_mm": 80.0, "B_mm": 3.0,
+    "a0_W_ratio": 0.40, "theta_deg": 45.0,
+    "F_kN": 5.0, "R_ratio": 0.1,
+})
+print(result["prediction"]["label"])
+print(result["mechanics"]["K_I_MPa_sqrt_m"])
+
+# Agent de recherche
+from agents.research_agent import ResearchAgent
+ra = ResearchAgent()
+refs = ra.search("CFRP crack XFEM")
+review = ra.literature_review("fatigue composite")
+
+# Generation de script ABAQUS
+from agents.simulation_agent import SimulationAgent
+sim = SimulationAgent()
+script = sim.generate_CT_script({
+    "material_name": "acier_S355",
+    "W_mm": 100.0, "B_mm": 25.0,
+    "a0_W_ratio": 0.35, "F_max_N": 30000.0,
+    "mesh_crack_tip_mm": 0.2, "n_cpu": 8,
+})
+sim.save_script(script, "CT_acier_test")
+\end{lstlisting}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Déploiement sur un Serveur (Accès Multi-Utilisateurs)}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+Pour rendre l'interface accessible depuis d'autres machines :
+
+\begin{lstlisting}[style=bash]
+# Demarrer avec acces reseau
+streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+
+# Acces depuis d'autres machines :
+# http://IP_DU_SERVEUR:8501
+\end{lstlisting}
+
+\begin{warnbox}[Sécurité]
+Pour un accès public, configurez un pare-feu et utilisez HTTPS.
+Pour un usage en laboratoire (reseau local), la configuration par défaut est suffisante.
+\end{warnbox}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Récapitulatif des Commandes Essentielles}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\begin{center}
+\begin{tabular}{lp{9cm}}
+\toprule
+\textbf{Commande} & \textbf{Description} \\
+\midrule
+\cmd{pip install -r requirements.txt}   & Installer toutes les dependances \\
+\cmd{python run\_pipeline.py}            & Lancer le pipeline ML complet \\
+\cmd{streamlit run app.py}              & Demarrer l'interface web \\
+\cmd{ollama serve}                      & Demarrer le serveur LLM \\
+\cmd{ollama pull llama3}                & Installer le modèle LLM \\
+\cmd{ollama list}                       & Lister les modèles installés \\
+\cmd{streamlit run app.py -{}-server.port 8502} & Changer le port \\
+\cmd{deactivate}                        & Désactiver l'environnement virtuel \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+\section{Informations de Contact et Support}
+%% eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Doctorant}     & Mokhtar Rahmani FOUAD \\
+\textbf{Établissement} & ENP --- ?cole Nationale Polytechnique d'Alger \\
+\textbf{Domaine}       & Génie Mécanique / Mécanique de la Rupture \\
+\textbf{Formation}     & PADOC --- Intelligence Artificielle 2025--2026 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{1cm}
+\begin{tipbox}[Bonnes pratiques de développement]
+\begin{itemize}[noitemsep]
+  \item Toujours travailler dans l'environnement virtuel activé
+  \item Sauvegarder régulièrement vos projets (Page 10 de l'interface)
+  \item Lancer \cmd{python run\_pipeline.py} après modification de \file{config.py}
+  \item Indexer vos articles PDF dans la Base de Connaissances (Page 11)
+  \item Utiliser la Page 9 (Découverte) pour generer des hypothèses de recherche
+\end{itemize}
+\end{tipbox}
+
+\end{document}

@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+venv_phd/
+.env
+.venv
+env/
+
+# Data & Models (too large for GitHub)
+data/synthetic/*.csv
+data/pdfs/*.pdf
+data/embeddings/
+data/cache/
+data/graphs/
+models/*.joblib
+models/*.pkl
+
+# Results & Figures (generated at runtime)
+results/figures/*.png
+results/figures/*.jpg
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Streamlit
+.streamlit/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+*.tmp
+*.bak
+
+# Keep these directories but not their large files
+!data/synthetic/.gitkeep
+!data/pdfs/.gitkeep
+!data/embeddings/.gitkeep
+!data/cache/.gitkeep
+!data/graphs/.gitkeep
+!data/projects/.gitkeep
+!models/.gitkeep
+!results/figures/.gitkeep

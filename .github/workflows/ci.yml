@@ -1,0 +1,120 @@
+name: CI — PhD Complete Lab
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11"]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Syntax check — all Python files
+      run: |
+        find . -name "*.py" -not -path "./.git/*" \
+          -not -path "./venv*/*" | xargs python -m py_compile
+        echo "✅ All Python files syntax OK"
+
+    - name: Test imports
+      run: |
+        python -c "
+        import sys; sys.path.insert(0,'.')
+        from config import ALL_MATERIALS, METALLIC_MATERIALS, COMPOSITE_MATERIALS
+        from config import FEATURES_ML, CLASS_NAMES, PARIS_PARAMS
+        from agents.base_agent import BaseAgent
+        from agents.crack_prediction_agent import CrackPredictionAgent
+        from agents.research_agent import ResearchAgent
+        from agents.simulation_agent import SimulationAgent
+        from llm.ollama_client import OllamaClient
+        from knowledge.vector_store import VectorStore
+        print('✅ All imports OK')
+        print(f'  Materials: {len(ALL_MATERIALS)}')
+        print(f'  Features:  {len(FEATURES_ML)}')
+        "
+
+    - name: Test ML data generator
+      run: |
+        python -c "
+        import sys; sys.path.insert(0,'.')
+        from ml.data_generator import generate_unified_dataset
+        df = generate_unified_dataset(n_samples=50)
+        assert len(df) == 50, f'Expected 50, got {len(df)}'
+        assert 'crack_path_class' in df.columns
+        assert 'hashin_index' in df.columns
+        print(f'✅ Data generator OK — {df.shape}')
+        print(f'   Classes: {dict(df.crack_path_class.value_counts())}')
+        "
+
+    - name: Test simulation agent
+      run: |
+        python -c "
+        import sys; sys.path.insert(0,'.')
+        from agents.simulation_agent import SimulationAgent
+        agent = SimulationAgent()
+        s = agent.generate_CT_script({
+            'material_name': 'acier_S355',
+            'W_mm': 100.0, 'B_mm': 25.0, 'a0_W_ratio': 0.35,
+            'F_max_N': 30000.0, 'n_steps': 100,
+        })
+        assert len(s) > 1000
+        s2 = agent.generate_DCB_script({
+            'material_name': 'CFRP_T300_epoxy',
+            'a0_mm': 50.0, 'L_mm': 150.0,
+        })
+        assert len(s2) > 500
+        print('✅ Simulation agent OK')
+        "
+
+    - name: Test ML pipeline (small dataset)
+      run: |
+        python -c "
+        import sys; sys.path.insert(0,'.')
+        import warnings; warnings.filterwarnings('ignore')
+        from ml.data_generator import generate_unified_dataset
+        from ml.pipeline import _preprocess
+        from sklearn.model_selection import train_test_split
+        from sklearn.ensemble import GradientBoostingClassifier
+        from sklearn.metrics import accuracy_score
+        df = generate_unified_dataset(n_samples=100)
+        df_p, enc, scaler, feats = _preprocess(df.copy())
+        X = df_p[feats].values; y = df_p['crack_path_class'].values
+        Xtr,Xte,ytr,yte = train_test_split(X,y,test_size=0.2,random_state=42,stratify=y)
+        mdl = GradientBoostingClassifier(n_estimators=20, random_state=42)
+        mdl.fit(Xtr,ytr)
+        acc = accuracy_score(yte, mdl.predict(Xte))
+        print(f'✅ ML pipeline OK — accuracy={acc:.4f}')
+        "
+
+    - name: Test LLM client (offline)
+      run: |
+        python -c "
+        import sys; sys.path.insert(0,'.')
+        from llm.ollama_client import OllamaClient
+        llm = OllamaClient()
+        assert not llm.server_is_up()  # Ollama not running in CI
+        resp = llm.generate('test composite CFRP')
+        assert '[Mode hors-ligne]' in resp
+        models = llm.list_models()
+        assert isinstance(models, list)
+        llm.set_model('mistral')
+        assert llm.model == 'mistral'
+        print('✅ LLM client offline mode OK')
+        "
